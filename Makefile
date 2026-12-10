@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help up down sh install build check lint cs cs-fix stan test yarn-check
+.PHONY: help up down sh install build check lint cs cs-fix stan test yarn-check legacy-load
 
 # The gate commands live in composer.json and package.json scripts, so CI runs exactly the same thing.
 PHP  = docker compose run --rm -T php
@@ -44,3 +44,9 @@ test: ## Run PHPUnit against a fresh test database
 
 yarn-check: ## Frontend quality gate: lint, format, build
 	$(NODE) yarn run check
+
+legacy-load: ## Load a Joomla dump into the legacy_db service: make legacy-load DUMP=~/grove-legacy-files/dumps/<file>.sql.gz
+	@test -n "$(DUMP)" || (echo "DUMP=<path to .sql.gz> is required" && exit 1)
+	docker compose up -d --wait legacy_db
+	docker compose exec -T legacy_db mariadb -uroot -proot -e "DROP DATABASE IF EXISTS grove_legacy; CREATE DATABASE grove_legacy"
+	zcat $(DUMP) | docker compose exec -T legacy_db mariadb -uroot -proot grove_legacy

@@ -7,7 +7,7 @@ namespace App\Navigation;
 /**
  * Public site menus. Paths are the legacy Joomla URLs, kept so that search engine links and bookmarks keep working.
  */
-final class SiteNavigation
+final readonly class SiteNavigation
 {
     /**
      * @return list<MenuItem>

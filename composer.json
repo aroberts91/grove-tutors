@@ -19,6 +19,7 @@
         "symfony/framework-bundle": "8.2.*",
         "symfony/monolog-bundle": "^4.1",
         "symfony/runtime": "8.2.*",
+        "symfony/security-bundle": "8.2.*",
         "symfony/stimulus-bundle": "^3.8",
         "symfony/twig-bundle": "8.2.*",
         "symfony/ux-turbo": "^3.8",
@@ -81,13 +82,15 @@
         "cs": "php-cs-fixer check --diff",
         "cs-fix": "php-cs-fixer fix",
         "stan": [
-            "@php bin/console cache:warmup --env=dev --quiet",
+            "@php bin/console cache:warmup --env=test --quiet",
             "phpstan analyse --memory-limit=1G --no-progress"
         ],
         "test-db": [
             "@php bin/console doctrine:database:create --env=test --if-not-exists --quiet",
             "@php bin/console doctrine:schema:drop --env=test --force --full-database --quiet",
-            "@php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration --quiet"
+            "@php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration --quiet",
+            "@php bin/console doctrine:database:create --env=test --connection=legacy --if-not-exists --quiet",
+            "@php tests/load-legacy-schema.php"
         ],
         "test": [
             "@test-db",

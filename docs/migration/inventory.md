@@ -206,10 +206,17 @@ Data quality to fix on import: dates as unix `bigint` and as `date` mixed; legac
 1. No auth: `request_deletion.php`, `client_arrangement_to_search_ajax.php` (client address lookup), `test-email.php`, `testemailformat.php`.
 2. Over-broad roles: any tutor can delete a tutor (`admin_tutor_remove.php`) or edit any invoice's fees (`invoice_fee_ajax.php`).
 3. No CSRF protection on any mutation; authorisation scattered per file.
+3a. SQL injection: `analytics_arrangements_ajax.php` (`save_arrangements`) builds `UPDATE tz_arr SET <key> = '<value>'` from request keys and values without quoting (consultant-accessible).
 4. Plaintext password emailed on admin-created accounts.
 5. Secrets in code (ClickSend) and in a web-root key file (`lib/s.key`); `credentials/google_service_account.json` in the web root.
 6. Payment orders and `pdf/` publicly reachable; invoice dirs rely on a non-portable `.htpasswd` path.
 7. Joomla 3 / PHP 7.4 both end-of-life.
+
+### Data integrity findings
+
+- `admin_tutor_remove.php` deletes a tutor's subjects, degrees and bank details but not `tz_tutors_qualifications` (718 rows left from 107 deleted tutors).
+- Rows of `tz_levels` (instrument levels #8–#11) and `tz_academic_subjects` (#35, #41, #56, #72, #73, #82) were deleted while tutor profiles still reference them.
+- Hours milestones (`tz_tutor_milestones`, set in `submit_timesheet_ajax.php`): when a tutor's total logged hours pass 50, 100, 150, 200 and then every further 100, staff are emailed once; the table keeps the last milestone announced.
 
 ## 11. Dead code / features to drop
 

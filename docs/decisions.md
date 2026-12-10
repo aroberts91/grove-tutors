@@ -94,3 +94,18 @@ Rulings on the rebuild. Newest last. Each entry: decision, reason, consequences.
   - Per-environment SSH settings, pinned host keys and a dedicated deploy key live in GitHub environments `staging` and `production` (`docs/deploy.md`). The `production` environment requires a reviewer's approval.
   - Runtime-written files (uploads, generated PDFs, cache) must live under `var/` on the server: every deployed path is synchronised with `--delete`.
   - Deploys stay unused until the cutover window: the account-wide PHP 7.4 (D11) means no domain on the host can run the app before then, staging included. CI runs from day one.
+  - Ruling 2026-12-10: when a server test is needed before cutover, the account's PHP is switched to 8.5 out of hours, `dev.grovetutors.co.uk` is tested, and the account is switched back to 7.4. Day-to-day testing is local. The repository's default branch is `master`.
+
+## 2026-12-10 — Data model and import (D18)
+
+### D18 Legacy data rules
+- **Decision:** details and evidence in `migration/data-model.md` §6.
+  - New IDs everywhere; imported rows keep a nullable, unique `legacyId`, and routes accept either. New records never get a legacy ID.
+  - Arrangement tutor is optional; the "[Unassigned]" placeholder user is not imported.
+  - One staff record per person, former staff without a login; only accounts 99 (Nick) and 2136 (Adam) become staff logins.
+  - Duplicate status spellings merge into fixed enums (`data-model.md` §4); an unknown value stops the import.
+  - Historical subject/level values not in the lookup tables become retired lookup entries.
+  - Arrangement `amount_due` / `payment_*` / `paid` = consultant commission.
+  - Superseded columns with data go to a read-only `legacyData` JSON field; only always-empty, never-written columns are dropped.
+  - Several manual invoices per client per month are allowed; one monthly invoice per client per month.
+  - All history is imported.

@@ -83,6 +83,13 @@ the team:
 - Don't set an option to its default value. `config/reference.php` shows the
   defaults.
 - Fix a bug by writing a test that reproduces it first.
+- Readonly by default. Classes without mutable state (services, value
+  objects, embeddables, write-once entities) are `readonly class`. In other
+  entities every property that never changes after creation (generated `id`,
+  `legacyId`, owning associations such as `TutorSubject::$tutor`) is
+  `readonly`; generated ids stay uninitialised until Doctrine assigns them
+  (`getId()` returns `$this->id ?? null`). Doctrine collections cannot be
+  readonly: Doctrine replaces them with its own collection on persist.
 - Keep the diff to what the task needs: no unrelated renames, reformatting or
   refactoring.
 

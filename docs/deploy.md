@@ -31,7 +31,7 @@ Never touched: `.env.local`, `var/`, and DirectAdmin's folders in the domain dir
 
 ### GitHub
 
-1. Create the repository and push `main`.
+1. Create the repository and push `master`.
 2. Create environments `staging` and `production` (Settings → Environments). On `production`, add yourself as a
    required reviewer and restrict deployments to the `production` branch; restrict `staging` to the `staging` branch.
 3. In each environment add:
@@ -45,7 +45,7 @@ Never touched: `.env.local`, `var/`, and DirectAdmin's folders in the domain dir
    | Variable | `SSH_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519,rsa grovetutors.co.uk` |
    | Variable | `DEPLOY_PATH` | `domains/dev.grovetutors.co.uk` or `domains/grovetutors.co.uk` |
 
-4. Protect `main`, `staging` and `production` so that the CI checks must pass before merging.
+4. Protect `master`, `staging` and `production` so that the CI checks must pass before merging.
 
 ### Deploy key
 

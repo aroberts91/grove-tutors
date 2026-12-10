@@ -23,6 +23,17 @@ Ports can be changed with `NGINX_PORT`, `VITE_PORT`, `MAILPIT_PORT`, `DB_PORT`.
 
 Without the Vite dev server running, pages use the last production build: `make build`.
 
+## Legacy data
+
+The Joomla database is copied read-only into the `legacy_db` service and imported into the new schema:
+
+```bash
+make legacy-load DUMP=~/grove-legacy-files/dumps/<file>.sql.gz   # load a dump of the live database
+docker compose run --rm php bin/console app:import-legacy --purge   # import (purge deletes existing data first)
+```
+
+The import reconciles row counts per step and stops on an unmapped legacy value (`docs/migration/data-model.md`).
+
 ## Quality gates
 
 ```bash
