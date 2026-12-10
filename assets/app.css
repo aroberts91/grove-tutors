@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@import "@fontsource/open-sans/latin-300.css";
+@import "@fontsource/open-sans/latin-400.css";
+@import "@fontsource/open-sans/latin-400-italic.css";
+@import "@fontsource/open-sans/latin-700.css";
+@import "@fontsource/libre-baskerville/latin-400.css";
+
+@source "../templates";
+
+/* Colours and fonts measured from the legacy jp-classic "orange" style. */
+@theme {
+    --color-ink: #303030;
+    --color-canvas: #eeeeee;
+    --color-coral: #ff7f50;
+    --color-salmon: #ff906a;
+    --color-cornflower: #6495ed;
+    --color-rule: rgb(0 0 0 / 0.1);
+    --color-quote-rule: #dddddd;
+
+    --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+    /* Legacy used "Baskerville" without a fallback, so most Windows visitors saw Times New Roman. */
+    --font-brand: Baskerville, "Libre Baskerville", ui-serif, serif;
+}
+
+@layer components {
+    .site-container {
+        @apply mx-auto w-full max-w-[1200px] px-5 md:px-[35px];
+    }
+
+    .panel {
+        @apply bg-white p-7;
+    }
+
+    .page-title {
+        @apply relative mb-5 border-b border-rule pb-2.5 text-4xl font-light;
+    }
+
+    .page-title::after {
+        @apply absolute -bottom-0.5 left-0 h-[3px] w-[30px] bg-salmon content-[''];
+    }
+
+    .nav-link {
+        @apply flex items-center px-[15px] py-3 text-sm font-light uppercase text-white md:h-[70px] md:py-0;
+    }
+
+    .nav-link-active,
+    .group:hover > .nav-link,
+    .group:focus-within > .nav-link {
+        @apply md:bg-canvas md:text-black;
+    }
+
+    .nav-dropdown {
+        @apply pl-6 md:invisible md:absolute md:top-full md:left-0 md:z-10 md:min-w-48 md:bg-white md:p-2.5 md:pl-2.5 md:shadow md:group-hover:visible md:group-focus-within:visible;
+    }
+
+    .nav-dropdown-link {
+        @apply block px-5 py-2 text-xs text-white md:py-2.5 md:text-ink md:hover:text-salmon;
+    }
+
+    .nav-button {
+        @apply inline-flex h-10 items-center px-[15px] text-sm font-light uppercase text-white hover:brightness-105;
+    }
+
+    .prose-grove {
+        @apply space-y-3 leading-relaxed;
+    }
+
+    .prose-grove a {
+        @apply text-salmon hover:underline;
+    }
+
+    .prose-grove h2,
+    .prose-grove h3 {
+        @apply mt-5 text-2xl font-light;
+    }
+
+    .prose-grove ul {
+        @apply list-disc pl-7;
+    }
+
+    .prose-grove ol {
+        @apply list-decimal pl-7;
+    }
+
+    .prose-grove blockquote {
+        @apply border-l-[5px] border-quote-rule pl-4 text-base italic;
+    }
+}

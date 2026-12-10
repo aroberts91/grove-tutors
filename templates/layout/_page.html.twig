@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{# Content page: white panel with the page title, plus the right-hand sidebar used across the legacy site. #}
+{% block body %}
+    <div class="grid gap-10 md:grid-cols-[3fr_1fr]">
+        <main class="panel">
+            <h1 class="page-title">{% block heading %}{{ block('page_title') }}{% endblock %}</h1>
+            <div class="prose-grove">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        <aside class="space-y-10">
+            {% block sidebar %}{% endblock %}
+        </aside>
+    </div>
+{% endblock %}

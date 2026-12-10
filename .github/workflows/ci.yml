@@ -1,0 +1,82 @@
+name: CI
+
+# Runs the same gates as `make check` and `make yarn-check` (composer.json and package.json scripts).
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+concurrency:
+  # github.workflow is the caller's name when Deploy calls this workflow, so the two runs never cancel each other.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, CS, PHPStan, PHPUnit)
+    runs-on: ubuntu-latest
+    # Same image as local development, so CI runs the same PHP build and extensions.
+    container: adamroberts91/php85-fpm:1.0.0
+    env:
+      COMPOSER_ALLOW_SUPERUSER: '1'
+    services:
+      # The host name "db" and the grove/grove credentials match DATABASE_URL in .env.
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: grove_test
+          MARIADB_USER: grove
+          MARIADB_PASSWORD: grove
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Locate the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Quality gate
+        run: composer check
+
+  frontend:
+    name: Frontend (ESLint, Prettier, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # package.json installs @symfony/ux-turbo from vendor/, so Composer must run first.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install PHP dependencies (for vendor/ JavaScript packages)
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install JS dependencies
+        run: yarn install --frozen-lockfile --non-interactive
+
+      - name: Quality gate
+        run: yarn run check

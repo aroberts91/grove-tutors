@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Runs PHP 8.5 on the DirectAdmin host for console commands and cron.
+#
+# The host's account-wide PHP Selector stays on 7.4 until cutover (docs/decisions.md D11), and the alt-php85 CLI
+# then starts with only its default extensions. This wrapper loads the extensions the application needs, skipping
+# any that are already loaded so it keeps working after the account switches to 8.5.
+#
+# Usage: bin/php-host bin/console <command>
+set -euo pipefail
+
+PHP_BIN="${PHP_BIN:-/opt/alt/php85/usr/bin/php}"
+REQUIRED_EXTENSIONS=(intl mbstring sodium gd zip dom fileinfo xmlreader xmlwriter simplexml)
+
+loaded="$("$PHP_BIN" -m | tr '[:upper:]' '[:lower:]')"
+args=()
+for extension in "${REQUIRED_EXTENSIONS[@]}"; do
+    if ! grep -qx "$extension" <<<"$loaded"; then
+        args+=("-d" "extension=${extension}.so")
+    fi
+done
+
+exec "$PHP_BIN" "${args[@]}" "$@"

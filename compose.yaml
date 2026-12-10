@@ -1,0 +1,74 @@
+services:
+  nginx:
+    image: adamroberts91/nginx:1.3.0
+    volumes:
+      - .:/var/www/app:delegated
+    ports:
+      - '${NGINX_PORT:-8090}:80'
+    environment:
+      - DOCUMENT_ROOT=/var/www/app/public_html
+    depends_on:
+      - php
+      - php_xdebug
+
+  php: &php
+    image: adamroberts91/php85-fpm:1.0.0
+    working_dir: /var/www/app
+    volumes:
+      - $HOME/.composer/:/.composer/:delegated
+      - .:/var/www/app:delegated
+    user: 1000:1000
+    environment:
+      - COMPOSER_CACHE_DIR=/.composer/cache
+      - COMPOSER_HOME=/.composer
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  php_xdebug:
+    <<: *php
+    command: [ "php-fpm85", "-dzend_extension=xdebug.so" ]
+
+  node:
+    image: adamroberts91/node:24.21
+    working_dir: /app
+    volumes:
+      - .:/app:delegated
+      - $HOME/.cache/yarn:/home/node/.cache/yarn:delegated
+    user: 1000:1000
+    ports:
+      - '${VITE_PORT:-5173}:5173'
+    command: [ "yarn", "dev" ]
+
+  db:
+    # Matches the production host (MariaDB 10.11.18).
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: grove
+      MARIADB_USER: grove
+      MARIADB_PASSWORD: grove
+    command: [ "--max_allowed_packet=500M", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci" ]
+    ports:
+      - '${DB_PORT:-33307}:3306'
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+
+  mailpit:
+    image: axllent/mailpit:v1.31.4
+    ports:
+      - '${MAILPIT_PORT:-8025}:8025'
+
+
+volumes:
+  db_data:
+

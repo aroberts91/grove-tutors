@@ -1,0 +1,129 @@
+name: Deploy
+
+# Pushing to `staging` deploys to dev.grovetutors.co.uk, pushing to `production` deploys to grovetutors.co.uk.
+# The CI gates must pass first. Setup (environments, variables, deploy key): docs/deploy.md.
+on:
+  push:
+    branches: [staging, production]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: github.ref_name == 'staging' || github.ref_name == 'production'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build release
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install PHP dependencies (production)
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --classmap-authoritative --no-scripts
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Build assets
+        run: |
+          yarn install --frozen-lockfile --non-interactive
+          yarn build
+
+      - name: Package release
+        # Only the paths the application needs at runtime. Runtime-written files live under var/ on the server.
+        run: tar -czf release.tar.gz bin config public_html src templates vendor .env composer.json composer.lock symfony.lock
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release.tar.gz
+          retention-days: 7
+
+  deploy:
+    name: Deploy to ${{ github.ref_name }}
+    needs: build
+    runs-on: ubuntu-latest
+    # Variables SSH_HOST, SSH_USER, SSH_PORT, SSH_KNOWN_HOSTS, DEPLOY_PATH and secret SSH_PRIVATE_KEY live in this environment.
+    environment: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+
+      - name: Unpack release
+        run: mkdir release && tar -xzf release.tar.gz -C release
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pinned host keys: the connection fails if the server's key changes.
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host grove\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' \
+            "$SSH_HOST" "$SSH_USER" "$SSH_PORT" > ~/.ssh/config
+
+      - name: Check the target
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          # shellcheck disable=SC2029 # DEPLOY_PATH is expanded on the runner on purpose.
+          # Never overwrite the Joomla site (docs/decisions.md D11, D12).
+          if ssh grove "test -f '$DEPLOY_PATH/public_html/configuration.php'"; then
+            echo "::error::$DEPLOY_PATH/public_html still contains a Joomla site (configuration.php)."
+            exit 1
+          fi
+          # Secrets and APP_ENV=prod come from .env.local on the server; without it the app would boot in dev mode.
+          # shellcheck disable=SC2029 # DEPLOY_PATH is expanded on the runner on purpose.
+          if ! ssh grove "test -f '$DEPLOY_PATH/.env.local'"; then
+            echo "::error::$DEPLOY_PATH/.env.local is missing. See docs/deploy.md."
+            exit 1
+          fi
+
+      - name: Upload
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        # Each application path is synchronised on its own, so DirectAdmin's folders in the domain directory
+        # (logs, stats, public_ftp, ...) and the server-owned .env.local and var/ are never touched.
+        # --checksum: a fresh checkout changes every file's date, so compare contents instead.
+        # --chmod: the host refuses to run PHP files that are group or world writable.
+        run: |
+          cd release
+          for path in config public_html src templates vendor; do
+            rsync -rlptz --checksum --delete --delay-updates --chmod=D755,F644 "$path/" "grove:$DEPLOY_PATH/$path/"
+          done
+          rsync -rlptz --checksum --delete --delay-updates --chmod=D755,F755 bin/ "grove:$DEPLOY_PATH/bin/"
+          rsync -lptz --checksum --chmod=F644 .env composer.json composer.lock symfony.lock "grove:$DEPLOY_PATH/"
+
+      - name: Clear cache, install bundle assets and run migrations
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          # shellcheck disable=SC2029 # DEPLOY_PATH is expanded on the runner on purpose.
+          ssh grove "cd '$DEPLOY_PATH' \
+            && bin/php-host bin/console cache:clear --no-warmup \
+            && bin/php-host bin/console cache:warmup \
+            && bin/php-host bin/console assets:install public_html \
+            && bin/php-host bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration"

@@ -1,0 +1,140 @@
+{
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.5",
+        "ext-ctype": "*",
+        "ext-iconv": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.8",
+        "pentatrion/vite-bundle": "^8.2",
+        "symfony/apache-pack": "*",
+        "symfony/clock": "8.2.*",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
+        "symfony/flex": "^2",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/monolog-bundle": "^4.1",
+        "symfony/runtime": "8.2.*",
+        "symfony/stimulus-bundle": "^3.8",
+        "symfony/twig-bundle": "8.2.*",
+        "symfony/ux-turbo": "^3.8",
+        "symfony/yaml": "8.2.*",
+        "twig/extra-bundle": "^2.12|^3.0",
+        "twig/twig": "^2.12|^3.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "symfony/flex": true,
+            "symfony/runtime": true,
+            "phpstan/extension-installer": true
+        },
+        "bump-after-update": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.5.6"
+        },
+        "process-timeout": 900
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "replace": {
+        "symfony/polyfill-ctype": "*",
+        "symfony/polyfill-iconv": "*",
+        "symfony/polyfill-php72": "*",
+        "symfony/polyfill-php73": "*",
+        "symfony/polyfill-php74": "*",
+        "symfony/polyfill-php80": "*",
+        "symfony/polyfill-php81": "*",
+        "symfony/polyfill-php82": "*",
+        "symfony/polyfill-php83": "*",
+        "symfony/polyfill-php84": "*"
+    },
+    "scripts": {
+        "auto-scripts": {
+            "cache:clear": "symfony-cmd",
+            "assets:install %PUBLIC_DIR%": "symfony-cmd"
+        },
+        "post-install-cmd": [
+            "@auto-scripts"
+        ],
+        "post-update-cmd": [
+            "@auto-scripts"
+        ],
+        "lint": [
+            "@php bin/console lint:container",
+            "@php bin/console lint:twig templates",
+            "@php bin/console lint:yaml config --parse-tags"
+        ],
+        "cs": "php-cs-fixer check --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "stan": [
+            "@php bin/console cache:warmup --env=dev --quiet",
+            "phpstan analyse --memory-limit=1G --no-progress"
+        ],
+        "test-db": [
+            "@php bin/console doctrine:database:create --env=test --if-not-exists --quiet",
+            "@php bin/console doctrine:schema:drop --env=test --force --full-database --quiet",
+            "@php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration --quiet"
+        ],
+        "test": [
+            "@test-db",
+            "rm -rf var/cache/test",
+            "phpunit"
+        ],
+        "check": [
+            "@lint",
+            "@cs",
+            "@stan",
+            "@test"
+        ]
+    },
+    "conflict": {
+        "symfony/symfony": "*"
+    },
+    "extra": {
+        "symfony": {
+            "allow-contrib": "true",
+            "require": "8.2.*",
+            "docker": "false"
+        },
+        "public-dir": "public_html"
+    },
+    "require-dev": {
+        "dama/doctrine-test-bundle": "^8.8",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-symfony": "^2.1",
+        "phpunit/phpunit": "^13.5",
+        "symfony/browser-kit": "8.2.*",
+        "symfony/css-selector": "8.2.*",
+        "symfony/debug-bundle": "8.2.*",
+        "symfony/maker-bundle": "^1.68",
+        "symfony/web-profiler-bundle": "8.2.*",
+        "zenstruck/foundry": "^2.17"
+    },
+    "scripts-descriptions": {
+        "lint": "Lint the container, Twig templates and YAML config",
+        "cs": "Check the coding standard without changing files",
+        "cs-fix": "Apply the coding standard",
+        "stan": "Static analysis (PHPStan, level max)",
+        "test-db": "Recreate the test database schema",
+        "test": "Run PHPUnit (clears the test cache: non-debug containers do not rebuild on template changes)",
+        "check": "Backend quality gate: lint, coding standard, static analysis, tests"
+    }
+}

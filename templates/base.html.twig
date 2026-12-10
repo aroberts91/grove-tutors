@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block page_title %}{% endblock %} - Grove Tutors</title>
+        <meta name="description" content="{% block meta_description %}Experienced tutors for a wide range of subjects including English, Maths and Science at primary level, 11+, GCSE and A-Level.{% endblock %}">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png">
+        <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
+        <link rel="manifest" href="/favicons/manifest.json">
+        {% block stylesheets %}
+            {{ vite_entry_link_tags('app') }}
+        {% endblock %}
+        {% block javascripts %}
+            {{ vite_entry_script_tags('app') }}
+        {% endblock %}
+    </head>
+    <body class="flex min-h-screen flex-col bg-canvas font-sans text-sm text-ink antialiased">
+        {{ include('layout/_header.html.twig') }}
+
+        <div class="site-container flex-1 py-8">
+            {% block body %}{% endblock %}
+        </div>
+
+        {{ include('layout/_footer.html.twig') }}
+    </body>
+</html>

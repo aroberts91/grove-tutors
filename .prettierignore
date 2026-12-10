@@ -1,0 +1,8 @@
+public_html/
+vendor/
+var/
+node_modules/
+docs/
+*.md
+composer.lock
+yarn.lock
