@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\LegacyImport\Mapping;
 
+use App\Enum\Flag;
 use App\Enum\Tutor\DbsCheckStatus;
 use App\Enum\Tutor\IdCheckStatus;
 use App\Enum\Tutor\IntroCallStatus;
 use App\Enum\Tutor\MockLessonStatus;
-use App\Enum\Tutor\OnboardingFlag;
 use App\Enum\Tutor\ProfileReviewStatus;
 use App\Enum\Tutor\ReferenceStatus;
 use App\LegacyImport\LegacyValue;
@@ -100,12 +100,12 @@ final readonly class OnboardingMap
         };
     }
 
-    public static function flag(?string $value): OnboardingFlag
+    public static function flag(?string $value): Flag
     {
         return match (LegacyValue::text($value)) {
-            null, '0' => OnboardingFlag::None,
-            '1'       => OnboardingFlag::Orange,
-            '2'       => OnboardingFlag::Red,
+            null, '0' => Flag::None,
+            '1'       => Flag::Orange,
+            '2'       => Flag::Red,
             default   => throw UnmappedLegacyValue::for('tz_tutors_insights.general_flag', (string)$value),
         };
     }

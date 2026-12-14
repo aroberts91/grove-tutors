@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\LegacyImport;
 
+use App\Entity\Client\Client;
 use App\Entity\Lookup\Instrument;
 use App\Entity\Lookup\Level;
 use App\Entity\Lookup\Subject;
@@ -40,10 +41,17 @@ final class ImportContext
     public array $tutorsByLegacyUserId = [];
     /** @var list<string> retired lookup entries created for ids missing from the legacy lookup tables */
     public array $placeholders = [];
+    /** @var array<int, Client> */
+    public array $clients = [];
 
+    /**
+     * @param \DateTimeImmutable $copyTakenOn when the legacy copy was taken; legacy values that change over time (such
+     *                                        as school years) are read as of this date
+     */
     public function __construct(
         public readonly Connection $legacy,
         public readonly EntityManagerInterface $em,
+        public readonly \DateTimeImmutable $copyTakenOn,
     ) {
     }
 
@@ -75,6 +83,21 @@ final class ImportContext
      * Ids missing from the legacy lookup tables (deleted rows) become retired placeholders, so history keeps a
      * reference; they are listed in the import report for renaming.
      */
+    /**
+     * A legacy reference to a staff member by Joomla user id ("99") or, in older rows, by name ("Nick Joyce").
+     */
+    public function staff(?string $value, string $field): ?StaffMember
+    {
+        $value = LegacyValue::text($value);
+        if (null === $value) {
+            return null;
+        }
+
+        return ctype_digit($value)
+            ? $this->staffByLegacyUserId[(int)$value] ?? throw UnmappedLegacyValue::for($field, $value)
+            : $this->staffByName[mb_strtolower($value)] ?? throw UnmappedLegacyValue::for($field, $value);
+    }
+
     public function subject(int $legacyId): Subject
     {
         return $this->subjects[$legacyId] ??= $this->persist(new Subject(

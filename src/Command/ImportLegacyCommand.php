@@ -30,7 +30,19 @@ final readonly class ImportLegacyCommand
         SymfonyStyle $io,
         #[Option('Delete all existing data in the new database before importing')]
         bool $purge = false,
+        #[Option('Date the legacy copy was taken (YYYY-MM-DD); school years are read as of this date. Default: today')]
+        ?string $copyTakenOn = null,
     ): int {
+        $copyDate = null;
+        if (null !== $copyTakenOn) {
+            $copyDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $copyTakenOn);
+            if (false === $copyDate) {
+                $io->error('--copy-taken-on must be a date in the form YYYY-MM-DD.');
+
+                return Command::INVALID;
+            }
+        }
+
         if ($this->importer->hasImportedData()) {
             if (!$purge) {
                 $io->error('The database already contains data. Run with --purge to delete it and import again.');
@@ -41,7 +53,7 @@ final readonly class ImportLegacyCommand
             $this->importer->purge();
         }
 
-        $results = $this->importer->run();
+        $results = $this->importer->run($copyDate ?: null);
 
         $io->table(
             ['Step', 'Legacy rows', 'Imported', 'Merged', 'Skipped'],

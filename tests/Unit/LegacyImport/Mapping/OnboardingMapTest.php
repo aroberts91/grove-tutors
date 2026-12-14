@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\LegacyImport\Mapping;
 
+use App\Enum\Flag;
 use App\Enum\Tutor\DbsCheckStatus;
 use App\Enum\Tutor\IdCheckStatus;
 use App\Enum\Tutor\IntroCallStatus;
 use App\Enum\Tutor\MockLessonStatus;
-use App\Enum\Tutor\OnboardingFlag;
 use App\Enum\Tutor\ProfileReviewStatus;
 use App\Enum\Tutor\ReferenceStatus;
 use App\LegacyImport\Mapping\OnboardingMap;
@@ -65,9 +65,9 @@ final class OnboardingMapTest extends TestCase
 
     public function testFlagUsesTheLegacyColourCodes(): void
     {
-        self::assertSame(OnboardingFlag::None, OnboardingMap::flag('0'));
-        self::assertSame(OnboardingFlag::Orange, OnboardingMap::flag('1'));
-        self::assertSame(OnboardingFlag::Red, OnboardingMap::flag('2'));
+        self::assertSame(Flag::None, OnboardingMap::flag('0'));
+        self::assertSame(Flag::Orange, OnboardingMap::flag('1'));
+        self::assertSame(Flag::Red, OnboardingMap::flag('2'));
     }
 
     public function testUnknownValuesStopTheImport(): void

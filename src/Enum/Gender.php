@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Enum\Tutor;
+namespace App\Enum;
 
 enum Gender: string
 {

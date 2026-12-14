@@ -109,3 +109,14 @@ Rulings on the rebuild. Newest last. Each entry: decision, reason, consequences.
   - Superseded columns with data go to a read-only `legacyData` JSON field; only always-empty, never-written columns are dropped.
   - Several manual invoices per client per month are allowed; one monthly invoice per client per month.
   - All history is imported.
+
+## 2026-12-14 — Invoicing (D19)
+
+### D19 VAT invoicing built in behind a feature flag
+- **Decision:** the unreleased VAT invoicing work (legacy branch `feature/invoice-updates`, `VAT_INVOICING_PLAN.md`; inventory §12) is part of the client invoicing slice, built on the main line behind a flag that is off by default. Switching it on is a configuration change, not a release. Chosen over a long-lived branch so invoicing changes made before then never conflict with it.
+- **Consequences:**
+  - Flag off: invoices, the admin invoice copy and the invoice export look as they do today (Grove Tuition Limited footer and wording, ex-VAT hourly rate).
+  - Flag on: each client's VAT invoicing choice (Simplified, the default, or Full) selects the template; Lightwell Education Limited footer with VAT number; margin/VAT/total rate fields on arrangements; VAT columns in the admin copy and export.
+  - The flag and the VAT number are server configuration (environment variables); the VAT number is required when the flag is on.
+  - The BACS payment block stays as today on every template (pinned in the legacy plan).
+  - Per-client VAT invoicing choice and invoice recipients are already imported (slice 2b).

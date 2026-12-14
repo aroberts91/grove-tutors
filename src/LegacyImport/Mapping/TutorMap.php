@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\LegacyImport\Mapping;
 
-use App\Enum\Tutor\Gender;
+use App\Enum\Gender;
 use App\Enum\Tutor\QualificationStage;
 use App\Enum\Tutor\TeachingExperience;
 use App\Enum\Tutor\TutoringExperience;

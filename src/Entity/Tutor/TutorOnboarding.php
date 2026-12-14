@@ -7,11 +7,11 @@ namespace App\Entity\Tutor;
 use App\Entity\Lookup\Level;
 use App\Entity\Lookup\Subject;
 use App\Entity\StaffMember;
+use App\Enum\Flag;
 use App\Enum\Tutor\DbsCheckStatus;
 use App\Enum\Tutor\IdCheckStatus;
 use App\Enum\Tutor\IntroCallStatus;
 use App\Enum\Tutor\MockLessonStatus;
-use App\Enum\Tutor\OnboardingFlag;
 use App\Enum\Tutor\ProfileReviewStatus;
 use App\Enum\Tutor\ReferenceStatus;
 use Doctrine\DBAL\Types\Types;
@@ -126,8 +126,8 @@ class TutorOnboarding
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $generalNotes = null;
 
-    #[ORM\Column(enumType: OnboardingFlag::class)]
-    private OnboardingFlag $flag = OnboardingFlag::None;
+    #[ORM\Column(enumType: Flag::class)]
+    private Flag $flag = Flag::None;
     /** @var list<string> */
     #[ORM\Column(type: Types::JSON)]
     private array $flagReasons = [];
@@ -227,7 +227,7 @@ class TutorOnboarding
         return $this->dbsCheckStatus;
     }
 
-    public function getFlag(): OnboardingFlag
+    public function getFlag(): Flag
     {
         return $this->flag;
     }

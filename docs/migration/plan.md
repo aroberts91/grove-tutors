@@ -66,7 +66,7 @@ One crontab line runs the worker every minute; Scheduler decides what is due. Ev
 4. **Tutor onboarding** — registration, profile, documents, bank details (re-encrypted), onboarding pipeline + emails, admin tutor list/search.
 5. **Clients & arrangements** — enquiry form, clients, students, arrangement workflow, consultant assignments, job sharing + geocoded matching, tutor response page, first-lesson confirmations.
 6. **Timesheets & payments** — timesheets, sessions, submit, payment orders, payroll admin, XLSX/ZIP exports.
-7. **Client invoicing** — generation, PDFs, fees, Stripe + webhook, BACS, shared invoices, reminders, exports.
+7. **Client invoicing** — generation, PDFs, fees, Stripe + webhook, BACS, shared invoices, reminders, exports; VAT invoicing behind a flag (D19).
 8. **Notifications engine** — notification log, SMS, every reminder in §3.
 9. **Analytics & insights** — consultant/global dashboards, tutor insights, KID document.
 10. **Public site + CMS** — pages, TipTap editor, media library, testimonials, blog, locations, FAQ accordions, per-page asides, sitemap, 301s for every legacy URL (menu paths and `index.php?option=…` links), GA4.

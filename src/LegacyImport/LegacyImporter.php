@@ -11,6 +11,7 @@ use App\Entity\User;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -29,6 +30,7 @@ final readonly class LegacyImporter
         #[Autowire(service: 'doctrine.dbal.legacy_connection')]
         private Connection $legacy,
         private EntityManagerInterface $em,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -75,11 +77,13 @@ final readonly class LegacyImporter
     }
 
     /**
+     * @param \DateTimeImmutable|null $copyTakenOn when the legacy copy was taken (default: now, i.e. a fresh copy)
+     *
      * @return list<StepResult>
      */
-    public function run(): array
+    public function run(?\DateTimeImmutable $copyTakenOn = null): array
     {
-        $context = new ImportContext($this->legacy, $this->em);
+        $context = new ImportContext($this->legacy, $this->em, $copyTakenOn ?? $this->clock->now());
 
         /** @var list<StepResult> $results */
         $results = $this->em->wrapInTransaction(function () use ($context): array {

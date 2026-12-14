@@ -6,7 +6,7 @@ namespace App\Entity\Tutor;
 
 use App\Entity\Embeddable\Address;
 use App\Entity\User;
-use App\Enum\Tutor\Gender;
+use App\Enum\Gender;
 use App\Enum\Tutor\TeachingExperience;
 use App\Enum\Tutor\TutoringExperience;
 use App\Enum\Tutor\TutorStatus;

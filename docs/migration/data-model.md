@@ -127,3 +127,19 @@ after 1 September).
 - 718 qualification rows belong to 107 deleted tutors: legacy `admin_tutor_remove.php` deletes subjects, degrees and bank details but not qualifications. In the new model they cascade with the tutor.
 - Deleted lookup rows still referenced by tutor profiles become retired entries. Subject #56 is **Proofreading** (recovered from the Laragon copy of Dec 2025; already gone from the live dump of 15 Jan 2026). Subjects #35, #41, #72, #73, #82 and instrument levels #8–#11 are in no database copy (Laragon Dec 2025 / Jul 2026, live dumps Jan–Mar 2026) and no commit since the repository started (Oct 2022), so they stay "Unknown … (legacy #N)". Their tutors last logged in by 2022.
 - Run time: 25 s.
+
+### 2b (2026-12-10, same copy)
+
+| Step | Legacy rows | Imported |
+|---|---|---|
+| clients | 1892 | 1892 |
+| students | 1354 | 1354 |
+
+Mapping rules (from code and live data):
+- Client and student "active" are derived from active arrangements (`admin_list_clients.php`, `view_client.php`, `edit_student.php` never read the columns). The legacy columns go to `legacyData`.
+- `difficulty_level`/`engagement_level` (removed from the insights form 2026-04-26), `testimonial_*` and `location` (no code reads or writes them) go to `legacyData`.
+- Empty `payment_method` → BACS (the form pre-selects BACS). `first_contact_year` 0, `school_year` 0 and miles-to-station 0.0 → not recorded.
+- Tuition address is imported only when `use_address_type` contains `tuition`.
+- Consultant references accept a Joomla user id or, in old rows, a staff name; anything else stops the import.
+- School year is stored with the academic year of the copy (`app:import-legacy --copy-taken-on=YYYY-MM-DD`, default today) and derived afterwards (`App\ValueObject\SchoolYear`).
+- `vat_invoicing` / `invoice_recipient` are imported now; the VAT invoice feature is built behind a flag in slice 7 (D19).
