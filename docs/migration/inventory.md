@@ -228,4 +228,4 @@ The live `tutorzone/` differs from `main` of the legacy repo. Live is authoritat
 - Small edits only on live: reference status `Details Requested` (repo: `Awaiting Details`) in `admin_tutor.php`; closure reason `Student Availability` in `edit_arrangement.php`; invoice CSS classes; holiday-reminder wording.
 - Live-only files: `cron/first-sms-lesson-reminder-tutor.php`, `create_invoice_client_{simplified,full}_vat.php` (uploaded, not wired in), `register_tutor_old.php`.
 - Unreleased branch `feature/invoice-updates` (VAT invoicing, `VAT_INVOICING_PLAN.md`): per-client Simplified/Full VAT invoice, invoice recipients, Lightwell Education Limited footer, margin/VAT/total rate fields, `tz_invoices.paid_date`, drop Cheque. Planned release "next year" when VAT registered. Its DB columns already exist on live (`tz_clients.vat_invoicing`, `invoice_recipient`, `tz_arr_share_job.total_rate`).
-- Branch `feature/pricing-display` (1 commit, 2025-12-24): pricing in share/remind job emails; unmerged.
+- Branch `feature/pricing-display` (1 commit, 2025-12-24): rate format in share/remind job emails; unmerged, carried over (D20).

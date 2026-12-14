@@ -118,5 +118,12 @@ Rulings on the rebuild. Newest last. Each entry: decision, reason, consequences.
   - Flag off: invoices, the admin invoice copy and the invoice export look as they do today (Grove Tuition Limited footer and wording, ex-VAT hourly rate).
   - Flag on: each client's VAT invoicing choice (Simplified, the default, or Full) selects the template; Lightwell Education Limited footer with VAT number; margin/VAT/total rate fields on arrangements; VAT columns in the admin copy and export.
   - The flag and the VAT number are server configuration (environment variables); the VAT number is required when the flag is on.
+  - Following the legacy plan ("released in one go"), the whole batch sits behind the flag: invoice recipients (primary and/or secondary email, one email), invoice paid date in the export, and removal of Cheque as a payment method (1 live client). Until then invoices go to the primary email and Cheque stays.
   - The BACS payment block stays as today on every template (pinned in the legacy plan).
   - Per-client VAT invoicing choice and invoice recipients are already imported (slice 2b).
+
+## 2026-12-14 — Job emails (D20)
+
+### D20 Rate format in job emails
+- **Decision:** carry over legacy branch `feature/pricing-display`: tutor rates in share-job and remind-job emails show whole pounds without decimals (£35) and otherwise two decimals (£35.50). Applies to the rate and to the 2:1 and travel allowances.
+- **Consequences:** built in the arrangements/job offers work (slice 2c onwards) with a unit test for the format.
